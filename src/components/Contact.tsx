@@ -20,13 +20,26 @@ export default function Contact() {
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const form = e.currentTarget
+    const data = new FormData(form)
+    const name = String(data.get('name') ?? '').trim()
+    const phone = String(data.get('phone') ?? '').trim()
+    const email = String(data.get('email') ?? '').trim()
+    const message = String(data.get('message') ?? '').trim()
+
     setSending(true)
-    // No backend yet — simulate a brief send, then confirm.
-    setTimeout(() => {
-      setSending(false)
-      setToast(true)
-      form.reset()
-    }, 700)
+    const subject = encodeURIComponent(`Studio Enquiry from ${name}`)
+    const bodyLines = [
+      `Name: ${name}`,
+      `Phone: ${phone}`,
+      email ? `Email: ${email}` : '',
+      '',
+      message,
+    ].filter(Boolean)
+    const mailtoUrl = `mailto:${CONTACT.email}?subject=${subject}&body=${encodeURIComponent(bodyLines.join('\n'))}`
+    window.location.href = mailtoUrl
+    setSending(false)
+    setToast(true)
+    form.reset()
   }
 
   return (
@@ -129,7 +142,7 @@ export default function Contact() {
         {toast && (
           <div className="toast-enter fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 bg-ink px-6 py-4 text-sm text-ivory shadow-xl">
             <CheckCircle2 size={20} className="shrink-0 text-flame-bright" />
-            Thank you — your enquiry has been received. We'll get back to you shortly.
+            Your email app has been opened with your enquiry pre-filled — hit send to reach us.
           </div>
         )}
       </div>
